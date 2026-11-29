@@ -5,6 +5,8 @@
 package roles
 
 import (
+	"image/color"
+
 	"charm.land/lipgloss/v2"
 )
 
@@ -46,12 +48,17 @@ func (a Attr) Apply(s lipgloss.Style) lipgloss.Style {
 // [lipgloss.Style.Render] calls, use [Fitted.Span], or the reset after the
 // text leaves a hole in the fill.
 func (f *Fitted) Text(r Role) lipgloss.Style {
-	s := lipgloss.NewStyle().Foreground(f.Color(r))
+	c, a := f.text(r)
+	return a.Apply(lipgloss.NewStyle().Foreground(c))
+}
+
+// text is r as text, as [Fitted.Text] draws it.
+func (f *Fitted) text(r Role) (color.Color, Attr) {
 	a := f.Attr(r)
 	if f.p.ground != Bg {
 		a |= f.ground.a
 	}
-	return a.Apply(s)
+	return f.Color(r), a
 }
 
 // Span returns [Fitted.Text] drawn on the ground's color too, for text

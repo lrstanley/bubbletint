@@ -389,28 +389,45 @@ func (f *Fitted) Mono() bool { return f.mono }
 // drawn, is shared; it's worked out once per surface, so it's cheap to call
 // while rendering.
 func (f *Fitted) On(surface Role) *Fitted {
-	if surface == f.p.ground {
-		return f
-	}
-	root := f.rootOf()
-	if surface == Bg {
-		return root
+	from, drawn := f.from(surface)
+	if drawn {
+		return from
 	}
 	// Only *Fitted is stored. A miss is fitted outside any lock, and the
 	// first to store it wins.
-	if v, ok := f.on.Load(surface); ok {
+	if v, ok := from.on.Load(surface); ok {
 		on, _ := v.(*Fitted)
 		return on
 	}
-	var on *Fitted
-	if f != root && isLayer(surface) {
-		on = root.On(surface) // the same as on the page, so shared with it
-	} else {
-		on = fit(f.p.On(surface), f.target, f)
-	}
-	v, _ := f.on.LoadOrStore(surface, on)
-	on, _ = v.(*Fitted)
+	v, _ := from.on.LoadOrStore(surface, fit(from.p.On(surface), from.target, from))
+	on, _ := v.(*Fitted)
 	return on
+}
+
+// from is the palette for drawing on surface, if it's f or the page's, with
+// true. Otherwise it's the palette to fit that one from: the page's for a
+// layer, which is the same wherever it's drawn, or f.
+func (f *Fitted) from(surface Role) (*Fitted, bool) {
+	root := f.rootOf()
+	switch {
+	case surface == f.p.ground:
+		return f, true
+	case surface == Bg:
+		return root, true
+	case f != root && isLayer(surface):
+		return root, false
+	}
+	return f, false
+}
+
+// fillFor is r as a fill, as [Fitted.Fill] draws it: the ground of the
+// palette [Fitted.On] returns for r, without fitting that palette.
+func (f *Fitted) fillFor(r Role) fill {
+	from, ok := f.from(r)
+	if ok {
+		return from.ground
+	}
+	return from.fillOf(r)
 }
 
 // Fit fits a color that isn't a role, such as a gradient's step or a mix of
