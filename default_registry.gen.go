@@ -906,7 +906,6 @@ func DefaultTints() []*Tint {
 		TintZacessYellowOnBlack,
 		TintZenbones,
 		TintZenbonesDark,
-		TintZenbonesLight,
 		TintZenburn,
 		TintZenburned,
 		TintZenwrittenDark,
@@ -1852,7 +1851,6 @@ func DefaultLightTints() []*Tint {
 		TintZacessLight,
 		TintZacessWarmLight,
 		TintZenbones,
-		TintZenbonesLight,
 		TintZenwrittenLight,
 		TintDatumLight,
 		TintITerm2LightBackground,
@@ -3636,8 +3634,6 @@ func DefaultTintsByID(id string) *Tint {
 		return TintZenbones
 	case "zenbones_dark":
 		return TintZenbonesDark
-	case "zenbones_light":
-		return TintZenbonesLight
 	case "zenburn":
 		return TintZenburn
 	case "zenburned":
@@ -4585,7 +4581,6 @@ func DefaultTintIDs() []string {
 		"zacess_yellow_on_black",
 		"zenbones",
 		"zenbones_dark",
-		"zenbones_light",
 		"zenburn",
 		"zenburned",
 		"zenwritten_dark",

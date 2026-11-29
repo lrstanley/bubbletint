@@ -7,7 +7,7 @@ vars:
 
 env:
   # the pinned iTerm2-Color-Schemes release tintgen generates from. updated by .github/workflows/updater-iterm-schemes.yml.
-  ITERM_SCHEMES_VERSION: release-20261116-150709-494b809
+  ITERM_SCHEMES_VERSION: release-20261123-150633-c7fd7a8
 
 # OPENROUTER_API_KEY, for tintgen to classify new themes, can go in either.
 dotenv: [.env.local, .env]
