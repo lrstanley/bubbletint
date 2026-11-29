@@ -68,8 +68,20 @@ type OKLab struct{ L, A, B float64 }
 // degrees.
 type OKLCh struct{ L, C, H float64 }
 
+// linearTable holds [decodeLinear] for every channel value. Luminance and
+// contrast decode each channel over and over, and math.Pow dominates the cost
+// of walking a color to a contrast.
+var linearTable = func() (t [256]float64) {
+	for i := range t {
+		t[i] = decodeLinear(uint8(i))
+	}
+	return t
+}()
+
 // toLinear decodes an sRGB channel to linear light, from 0 to 1.
-func toLinear(v uint8) float64 {
+func toLinear(v uint8) float64 { return linearTable[v] }
+
+func decodeLinear(v uint8) float64 {
 	f := float64(v) / 255
 	if f <= srgbThreshold {
 		return f / srgbSlope
