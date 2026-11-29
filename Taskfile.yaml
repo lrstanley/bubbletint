@@ -27,7 +27,8 @@ tasks:
     desc: create or update go.work, so each module builds against the others in this checkout
     run: once
     # go work init writes the local toolchain's go version, and go work use raises it to the modules' highest go
-    # directive, if that's newer. go.work is gitignored, so CI tests each module against the published versions.
+    # directive, if that's newer. go.work is gitignored; test depends on this, so CI tests each module against the
+    # others in the checkout too, not against their last published versions.
     sources: [Taskfile.yaml, "{.,chromatint,glamourtint,roles,sources,cmd/tintgen,_examples}/go.mod"]
     generates: [go.work]
     cmds:
@@ -71,6 +72,7 @@ tasks:
   # CI runs this too, through lrstanley/.github's go test workflow.
   test:
     desc: run tests with the race detector, several times over
+    deps: [setup]
     env:
       GORACE: exitcode=1 halt_on_error=1
     cmds:
